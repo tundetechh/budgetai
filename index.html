@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BudgetAI — Smart Money, Clear Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --bg:        #ffffff;
+  --bg-subtle: #f8f9fb;
+  --bg-muted:  #f0f2f5;
+  --border:    #e4e7ec;
+  --border-md: #d0d5dd;
+  --text:      #0f1117;
+  --text-2:    #3d4350;
+  --text-3:    #717788;
+  --text-4:    #9aa3b2;
+  --green:     #16a34a;
+  --green-bg:  #f0fdf4;
+  --green-bd:  #bbf7d0;
+  --blue:      #2563eb;
+  --blue-bg:   #eff6ff;
+  --blue-bd:   #bfdbfe;
+  --accent:    #0ea5e9;
+  --accent-dk: #0284c7;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.07),0 1px 4px rgba(0,0,0,.04);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.05);
+  --r:    8px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --max:  1120px;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1,h2,h3,h4,h5 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  line-height: 1.13;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+
+a { color: inherit; text-decoration: none; }
+button,input { font-family: inherit; }
+
+.container { max-width: var(--max); margin: 0 auto; padding: 0 40px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp  { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+@keyframes fadeIn  { from{opacity:0} to{opacity:1} }
+@keyframes float   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes ticker  { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+@keyframes pulse   { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.au { animation: fadeUp .65s cubic-bezier(.22,.68,0,1.15) both; }
+.ai { animation: fadeIn .5s ease both; }
+.d1{animation-delay:.08s}.d2{animation-delay:.17s}.d3{animation-delay:.26s}
+.d4{animation-delay:.35s}.d5{animation-delay:.44s}.d6{animation-delay:.54s}
+
+.reveal {
+  opacity:0; transform:translateY(18px);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.22,.68,0,1.15);
+}
+.reveal.in { opacity:1; transform:none; }
+
+/* ── BUTTONS ── */
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  font-weight:600; border-radius:8px; cursor:pointer;
+  transition:all .15s; border:1.5px solid transparent;
+  white-space:nowrap; text-decoration:none; font-family:inherit;
+}
+.btn-sm  { font-size:13px; padding:7px 15px; }
+.btn-md  { font-size:14px; padding:10px 20px; }
+.btn-lg  { font-size:15px; padding:12px 24px; }
+.btn-ghost  { background:transparent; border-color:var(--border-md); color:var(--text-2); }
+.btn-ghost:hover { background:var(--bg-subtle); }
+.btn-dark   { background:var(--text); border-color:var(--text); color:#fff; }
+.btn-dark:hover { background:#1e2430; }
+.btn-accent { background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 1px 4px rgba(14,165,233,.25); }
+.btn-accent:hover { background:var(--accent-dk); box-shadow:0 4px 16px rgba(14,165,233,.4); transform:translateY(-1px); }
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  height:60px; display:flex; align-items:center;
+  background:rgba(255,255,255,.88); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner {
+  max-width:var(--max); margin:0 auto; padding:0 40px;
+  width:100%; display:flex; align-items:center;
+}
+.logo {
+  display:flex; align-items:center; gap:8px;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:17px; font-weight:800; color:var(--text);
+  letter-spacing:-.02em; flex-shrink:0;
+}
+.logo-mark {
+  width:30px; height:30px; border-radius:8px;
+  background:linear-gradient(135deg,#0ea5e9,#2563eb);
+  display:flex; align-items:center; justify-content:center;
+}
+.logo-mark svg { width:15px; height:15px; }
+.nav-links {
+  display:flex; align-items:center; gap:28px;
+  list-style:none; margin-left:40px;
+}
+.nav-links a { font-size:14px; font-weight:500; color:var(--text-3); transition:color .15s; }
+.nav-links a:hover { color:var(--text); }
+.nav-right { display:flex; align-items:center; gap:8px; margin-left:auto; }
+
+/* ── HERO ── */
+.hero {
+  padding:120px 0 80px;
+  background:var(--bg);
+  position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 50% at 68% 45%,rgba(14,165,233,.07) 0%,transparent 65%),
+    radial-gradient(ellipse 35% 40% at 15% 85%,rgba(37,99,235,.05) 0%,transparent 65%);
+}
+.hero-grid {
+  display:grid; grid-template-columns:1fr 460px;
+  gap:72px; align-items:center; position:relative;
+}
+.eyebrow-tag {
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+  padding:5px 12px; border-radius:100px; border:1px solid;
+  color:var(--green); background:var(--green-bg); border-color:var(--green-bd);
+  margin-bottom:20px;
+}
+.eyebrow-tag .dot { width:6px; height:6px; border-radius:50%; background:currentColor; animation:pulse 2s ease infinite; }
+.hero h1 { font-size:clamp(36px,4.2vw,56px); font-weight:800; margin-bottom:20px; }
+.hero h1 .hl {
+  background:linear-gradient(90deg,#0ea5e9 0%,#2563eb 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub { font-size:17px; color:var(--text-2); line-height:1.72; margin-bottom:32px; max-width:430px; }
+.hero-ctas { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:36px; }
+.hero-social { display:flex; align-items:center; gap:12px; font-size:13px; color:var(--text-3); }
+.av-stack { display:flex; }
+.av {
+  width:28px; height:28px; border-radius:50%;
+  border:2px solid var(--bg); background:var(--bg-muted);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:700; color:var(--text-3);
+  margin-left:-6px;
+}
+.av:first-child { margin-left:0; }
+.hero-social strong { color:var(--text-2); font-weight:600; }
+
+/* ── DASHBOARD MOCKUP ── */
+.hero-visual { position:relative; }
+.dash-card {
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:var(--r-xl); box-shadow:var(--shadow-lg);
+  overflow:hidden; animation:float 5s ease-in-out infinite;
+}
+.dash-bar {
+  height:36px; background:var(--bg-subtle);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 14px; gap:6px;
+}
+.dot-r{width:10px;height:10px;border-radius:50%;background:#ff5f57;flex-shrink:0;}
+.dot-y{width:10px;height:10px;border-radius:50%;background:#ffbd2e;flex-shrink:0;}
+.dot-g{width:10px;height:10px;border-radius:50%;background:#28c840;flex-shrink:0;}
+.dash-body { padding:18px; }
+.dash-ttl { font-family:'Bricolage Grotesque',sans-serif; font-size:13.5px; font-weight:700; color:var(--text); margin-bottom:12px; }
+.kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+.kpi { background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--r); padding:11px 12px; }
+.kpi-l { font-size:10.5px; color:var(--text-3); font-weight:500; margin-bottom:3px; }
+.kpi-v { font-family:'Bricolage Grotesque',sans-serif; font-size:19px; font-weight:700; color:var(--text); }
+.kpi-d { font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; margin-top:3px; display:inline-block; }
+.up{background:var(--green-bg);color:var(--green)}.dn{background:#fff1f2;color:#e11d48;}
+.chart {
+  height:88px; border-radius:var(--r); background:var(--bg-subtle);
+  border:1px solid var(--border); display:flex; align-items:flex-end;
+  gap:4px; padding:10px 10px 0; margin-bottom:10px; overflow:hidden;
+}
+.bar { border-radius:3px 3px 0 0; flex:1; min-width:0; }
+.cat-row2 { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.cat2 {
+  background:var(--bg-subtle); border:1px solid var(--border);
+  border-radius:var(--r); padding:9px 11px;
+  display:flex; align-items:center; gap:8px;
+}
+.cat2-ico { font-size:15px; line-height:1; }
+.cat2-lbl { font-size:11px; color:var(--text-3); }
+.cat2-v { font-family:'Bricolage Grotesque',sans-serif; font-size:13.5px; font-weight:700; color:var(--text); }
+
+/* floating chips */
+.chip {
+  position:absolute; background:var(--bg); border:1px solid var(--border);
+  border-radius:var(--r); box-shadow:var(--shadow-md); padding:9px 13px; font-size:12px; white-space:nowrap;
+}
+.chip-badge { font-size:9px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; background:var(--bg-subtle); color:var(--text-4); padding:2px 6px; border-radius:4px; display:inline-block; margin-bottom:4px; }
+.chip-v { font-family:'Bricolage Grotesque',sans-serif; font-size:15px; font-weight:800; }
+.chip-sub { font-size:11px; color:var(--text-3); margin-top:2px; }
+
+/* ── TRUST BAR ── */
+.trust-bar { background:var(--bg-subtle); border-top:1px solid var(--border); border-bottom:1px solid var(--border); overflow:hidden; padding:18px 0; }
+.trust-track { display:flex; width:max-content; animation:ticker 22s linear infinite; }
+.trust-item {
+  padding:0 38px; font-family:'Bricolage Grotesque',sans-serif;
+  font-size:13px; font-weight:700; color:var(--text-4); white-space:nowrap;
+  display:flex; align-items:center;
+}
+.trust-item::after { content:'·'; margin-left:38px; color:var(--border-md); }
+
+/* ── FEATURES ── */
+.feat-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:1px; background:var(--border);
+  border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden;
+}
+.feat { background:var(--bg); padding:28px 26px 32px; transition:background .2s; }
+.feat:hover { background:var(--bg-subtle); }
+.feat-ico { width:40px; height:40px; border-radius:10px; background:var(--bg-muted); display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:16px; }
+.feat h3 { font-size:16px; font-weight:700; margin-bottom:8px; }
+.feat p { font-size:14px; color:var(--text-3); line-height:1.65; }
+
+/* ── SECTION HEADERS ── */
+.sh { margin-bottom:48px; }
+.sh.center { text-align:center; }
+.sh.center .sh-sub { margin:0 auto; }
+.eyebrow { font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.eyebrow::before { content:''; width:16px; height:2px; background:var(--accent); border-radius:2px; display:block; flex-shrink:0; }
+.sh.center .eyebrow { justify-content:center; }
+.sh h2 { font-size:clamp(28px,3vw,40px); font-weight:800; margin-bottom:14px; }
+.sh-sub { font-size:16.5px; color:var(--text-2); line-height:1.7; max-width:490px; }
+
+/* ── HOW IT WORKS ── */
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.step { padding:30px; background:var(--bg); border:1px solid var(--border); border-radius:var(--r-lg); }
+.step-n {
+  font-family:'Bricolage Grotesque',sans-serif; font-size:12px; font-weight:700;
+  color:var(--text-4); background:var(--bg-muted);
+  width:28px; height:28px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:18px;
+}
+.step h3 { font-size:17px; font-weight:700; margin-bottom:9px; }
+.step p { font-size:14px; color:var(--text-3); line-height:1.65; }
+.step-tag { font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 8px; border-radius:4px; margin-top:14px; display:inline-block; background:var(--bg-subtle); color:var(--text-4); border:1px solid var(--border); }
+
+/* ── STATS ── */
+.stats-bar { background:var(--text); }
+.stats-inner { display:grid; grid-template-columns:repeat(4,1fr); max-width:var(--max); margin:0 auto; padding:0 40px; }
+.stat { padding:52px 28px; border-right:1px solid rgba(255,255,255,.07); text-align:center; }
+.stat:last-child { border-right:none; }
+.stat-n { font-family:'Bricolage Grotesque',sans-serif; font-size:clamp(32px,3.5vw,46px); font-weight:800; color:#fff; letter-spacing:-.03em; line-height:1; margin-bottom:8px; }
+.stat-n em { font-style:normal; color:var(--accent); }
+.stat-l { font-size:13.5px; color:rgba(255,255,255,.4); }
+
+/* ── TESTIMONIALS ── */
+.testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.testi { background:var(--bg); border:1px solid var(--border); border-radius:var(--r-lg); padding:24px; display:flex; flex-direction:column; transition:box-shadow .2s,transform .2s; }
+.testi:hover { box-shadow:var(--shadow-md); transform:translateY(-2px); }
+.stars { color:#f59e0b; font-size:12px; letter-spacing:2px; margin-bottom:13px; }
+.testi-q { font-size:14.5px; color:var(--text-2); line-height:1.7; font-style:italic; flex:1; margin-bottom:18px; }
+.testi-author { display:flex; align-items:center; gap:10px; border-top:1px solid var(--border); padding-top:16px; }
+.tav { width:36px; height:36px; border-radius:50%; background:var(--bg-muted); display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; color:var(--text-3); flex-shrink:0; }
+.tav-n { font-size:13.5px; font-weight:700; }
+.tav-r { font-size:12px; color:var(--text-4); margin-top:1px; }
+
+/* ── PRICING ── */
+.ptoggle-wrap { display:flex; justify-content:center; margin:28px 0 44px; }
+.ptoggle { display:inline-flex; background:var(--bg-muted); border:1px solid var(--border); border-radius:10px; padding:3px; }
+.ptb { font-size:13.5px; font-weight:600; padding:8px 18px; border-radius:7px; border:none; cursor:pointer; background:transparent; color:var(--text-3); transition:all .15s; }
+.ptb.on { background:var(--bg); color:var(--text); box-shadow:var(--shadow-sm); }
+.save-tag { font-size:10px; font-weight:700; background:#ecfdf5; color:var(--green); border:1px solid var(--green-bd); padding:2px 7px; border-radius:4px; margin-left:5px; letter-spacing:.03em; text-transform:uppercase; vertical-align:middle; }
+
+.pgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:start; }
+.pcard { border:1px solid var(--border); border-radius:var(--r-xl); padding:28px; background:var(--bg); position:relative; transition:box-shadow .2s; }
+.pcard:hover { box-shadow:var(--shadow-md); }
+.pcard.hot { background:var(--text); border-color:var(--text); }
+.pop { position:absolute; top:-11px; left:50%; transform:translateX(-50%); font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; background:var(--accent); color:#fff; padding:4px 12px; border-radius:100px; }
+.plan-t { font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--text-4); margin-bottom:14px; }
+.pcard.hot .plan-t { color:rgba(255,255,255,.4); }
+.plan-p { font-family:'Bricolage Grotesque',sans-serif; font-size:42px; font-weight:800; letter-spacing:-.03em; line-height:1; color:var(--text); margin-bottom:3px; }
+.pcard.hot .plan-p { color:#fff; }
+.plan-c { font-size:13px; color:var(--text-4); margin-bottom:22px; }
+.pcard.hot .plan-c { color:rgba(255,255,255,.35); }
+.pfeats { list-style:none; margin-bottom:24px; display:flex; flex-direction:column; gap:9px; }
+.pfeats li { display:flex; align-items:center; gap:9px; font-size:13.5px; color:var(--text-2); }
+.pcard.hot .pfeats li { color:rgba(255,255,255,.7); }
+.pck { width:17px; height:17px; border-radius:50%; background:var(--green-bg); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:9px; color:var(--green); }
+.pcard.hot .pck { background:rgba(255,255,255,.1); color:rgba(255,255,255,.7); }
+.pbtn { width:100%; padding:11px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; border:1.5px solid; transition:all .15s; display:block; text-align:center; text-decoration:none; }
+.pbtn-g { background:transparent; border-color:var(--border-md); color:var(--text); }
+.pbtn-g:hover { background:var(--bg-subtle); }
+.pbtn-a { background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 2px 8px rgba(14,165,233,.3); }
+.pbtn-a:hover { background:var(--accent-dk); }
+
+/* ── CTA BANNER ── */
+.cta-wrap { padding:0 40px 88px; max-width:var(--max); margin:0 auto; }
+.cta-box {
+  background:linear-gradient(135deg,#0f172a 0%,#1a365d 100%);
+  border-radius:var(--r-xl); padding:64px; text-align:center; position:relative; overflow:hidden;
+}
+.cta-box::before {
+  content:''; position:absolute; top:-80px; right:-60px;
+  width:340px; height:340px; border-radius:50%;
+  background:radial-gradient(circle,rgba(14,165,233,.18) 0%,transparent 65%); pointer-events:none;
+}
+.cta-box h2 { font-size:clamp(26px,3.2vw,42px); font-weight:800; color:#fff; margin-bottom:14px; letter-spacing:-.025em; position:relative; }
+.cta-box h2 em { font-style:normal; color:var(--accent); }
+.cta-box p { font-size:16px; color:rgba(255,255,255,.5); margin-bottom:36px; position:relative; }
+.cta-form { display:flex; gap:8px; max-width:420px; margin:0 auto 14px; position:relative; }
+.cta-inp {
+  flex:1; height:44px; padding:0 16px; border:1.5px solid rgba(255,255,255,.15);
+  border-radius:8px; background:rgba(255,255,255,.07); color:#fff;
+  font-size:14px; outline:none; font-family:inherit; transition:border-color .15s;
+}
+.cta-inp::placeholder { color:rgba(255,255,255,.3); }
+.cta-inp:focus { border-color:var(--accent); }
+.cta-fine { font-size:12.5px; color:rgba(255,255,255,.3); position:relative; }
+
+/* ── FOOTER ── */
+footer { padding:56px 0 32px; border-top:1px solid var(--border); background:var(--bg); }
+.foot-grid { display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:48px; margin-bottom:44px; }
+.foot-brand-name { font-family:'Bricolage Grotesque',sans-serif; font-size:17px; font-weight:800; color:var(--text); margin-bottom:10px; }
+.foot-brand p { font-size:13.5px; color:var(--text-3); line-height:1.65; max-width:210px; margin-bottom:18px; }
+.foot-col h5 { font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--text); margin-bottom:14px; }
+.foot-col ul { list-style:none; display:flex; flex-direction:column; gap:9px; }
+.foot-col a { font-size:13.5px; color:var(--text-3); transition:color .15s; }
+.foot-col a:hover { color:var(--text); }
+.foot-btm { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:24px; }
+.foot-copy { font-size:13px; color:var(--text-4); }
+.foot-links { display:flex; gap:20px; }
+.foot-links a { font-size:13px; color:var(--text-4); transition:color .15s; }
+.foot-links a:hover { color:var(--text); }
+
+/* ── SECTION SPACINGS ── */
+.s88 { padding:88px 0; }
+.s-subtle { background:var(--bg-subtle); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .container,.cta-wrap,.stats-inner,.foot-grid,.nav-inner { padding-left:20px; padding-right:20px; }
+  .hero-grid { grid-template-columns:1fr; gap:48px; }
+  .hero-visual { display:none; }
+  .feat-grid { grid-template-columns:1fr 1fr; }
+  .steps { grid-template-columns:1fr; }
+  .stats-inner { grid-template-columns:1fr 1fr; padding:0 20px; }
+  .stat { border-right:none; border-bottom:1px solid rgba(255,255,255,.07); }
+  .testi-grid { grid-template-columns:1fr; }
+  .pgrid { grid-template-columns:1fr; }
+  .foot-grid { grid-template-columns:1fr 1fr; gap:28px; }
+  .cta-box { padding:44px 24px; }
+  .cta-form { flex-direction:column; }
+  .nav-links { display:none; }
+  .foot-btm { flex-direction:column; gap:12px; text-align:center; }
+}
+@media(max-width:600px){
+  .feat-grid { grid-template-columns:1fr; }
+  .foot-grid { grid-template-columns:1fr; }
+  .stats-inner { grid-template-columns:1fr; }
+  .cta-wrap { padding:0 16px 64px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="ai">
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 15 15" fill="none">
+          <circle cx="7.5" cy="7.5" r="5.5" stroke="#fff" stroke-width="1.4"/>
+          <path d="M7.5 5v2.5l1.8 1.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      BudgetAI
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="#" class="btn btn-sm btn-ghost">Log in</a>
+      <a href="#cta" class="btn btn-sm btn-dark">Get started free →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow-tag au"><span class="dot"></span>Now in open beta</div>
+        <h1 class="au d1">Track every dollar.<br>Save with <span class="hl">AI clarity.</span></h1>
+        <p class="hero-sub au d2">BudgetAI connects to your accounts, categorises transactions automatically, and surfaces insights that actually move the needle on your finances.</p>
+        <div class="hero-ctas au d3">
+          <a href="#cta" class="btn btn-lg btn-accent">
+            Start for free
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="#how" class="btn btn-lg btn-ghost">See how it works</a>
+        </div>
+        <div class="hero-social au d4">
+          <div class="av-stack">
+            <div class="av">AK</div><div class="av">TM</div><div class="av">JO</div><div class="av">SR</div>
+          </div>
+          <span>Trusted by <strong>250,000+</strong> users worldwide</span>
+        </div>
+      </div>
+
+      <!-- MOCKUP -->
+      <div class="hero-visual au d5">
+        <div class="chip" style="top:-14px;right:-14px;animation:float 4s ease-in-out infinite;">
+          <div class="chip-badge">✦ AI Insight</div>
+          <div class="chip-v" style="color:#e11d48;">↑ $142 over avg</div>
+          <div class="chip-sub">Dining spend this month</div>
+        </div>
+        <div class="chip" style="bottom:-12px;left:-14px;animation:float 5.5s ease-in-out infinite .9s;">
+          <div class="chip-badge">Goal tracker</div>
+          <div class="chip-v" style="color:#16a34a;">78% reached</div>
+          <div class="chip-sub">Emergency fund · $7,800 saved</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-bar">
+            <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+          </div>
+          <div class="dash-body">
+            <div class="dash-ttl">March 2026 — Overview</div>
+            <div class="kpi-row">
+              <div class="kpi"><div class="kpi-l">Net balance</div><div class="kpi-v">$12,480</div><span class="kpi-d up">+2.8%</span></div>
+              <div class="kpi"><div class="kpi-l">Monthly spend</div><div class="kpi-v">$2,340</div><span class="kpi-d dn">+8.4%</span></div>
+              <div class="kpi"><div class="kpi-l">Saved</div><div class="kpi-v">$640</div><span class="kpi-d up">+12%</span></div>
+            </div>
+            <div class="chart">
+              <div class="bar" style="height:44%;background:#e4e7ec;"></div>
+              <div class="bar" style="height:62%;background:#e4e7ec;"></div>
+              <div class="bar" style="height:38%;background:#e4e7ec;"></div>
+              <div class="bar" style="height:78%;background:#0ea5e9;"></div>
+              <div class="bar" style="height:55%;background:#e4e7ec;"></div>
+              <div class="bar" style="height:68%;background:#e4e7ec;"></div>
+              <div class="bar" style="height:85%;background:#0ea5e9;"></div>
+              <div class="bar" style="height:50%;background:#e4e7ec;"></div>
+              <div class="bar" style="height:72%;background:#e4e7ec;"></div>
+              <div class="bar" style="height:92%;background:#0ea5e9;"></div>
+            </div>
+            <div class="cat-row2">
+              <div class="cat2"><div class="cat2-ico">🍔</div><div><div class="cat2-lbl">Dining</div><div class="cat2-v">$348</div></div></div>
+              <div class="cat2"><div class="cat2-ico">🏠</div><div><div class="cat2-lbl">Housing</div><div class="cat2-v">$1,200</div></div></div>
+              <div class="cat2"><div class="cat2-ico">🚗</div><div><div class="cat2-lbl">Transport</div><div class="cat2-v">$164</div></div></div>
+              <div class="cat2"><div class="cat2-ico">🛍️</div><div><div class="cat2-lbl">Shopping</div><div class="cat2-v">$220</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-track">
+    <div class="trust-item">AI Budget Tracking</div><div class="trust-item">Real-Time Bank Sync</div>
+    <div class="trust-item">Smart Insights</div><div class="trust-item">10,000+ Banks</div>
+    <div class="trust-item">Goal Planning</div><div class="trust-item">Bill Reminders</div>
+    <div class="trust-item">PDF & CSV Export</div><div class="trust-item">Bank-Level Security</div>
+    <div class="trust-item">AI Budget Tracking</div><div class="trust-item">Real-Time Bank Sync</div>
+    <div class="trust-item">Smart Insights</div><div class="trust-item">10,000+ Banks</div>
+    <div class="trust-item">Goal Planning</div><div class="trust-item">Bill Reminders</div>
+    <div class="trust-item">PDF & CSV Export</div><div class="trust-item">Bank-Level Security</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="s88" id="features">
+  <div class="container">
+    <div class="sh reveal">
+      <div class="eyebrow">Features</div>
+      <h2>Everything you need to master your money</h2>
+      <p class="sh-sub">No spreadsheets. No guessing. BudgetAI handles the heavy lifting so you can focus on the decisions that matter.</p>
+    </div>
+    <div class="feat-grid reveal">
+      <div class="feat"><div class="feat-ico">🤖</div><h3>AI budget tracking</h3><p>Transactions auto-categorised in real time — no manual tagging, ever.</p></div>
+      <div class="feat"><div class="feat-ico">💡</div><h3>Smart weekly insights</h3><p>Personalised spending trends and anomaly alerts delivered every Monday.</p></div>
+      <div class="feat"><div class="feat-ico">🎯</div><h3>Goal planning</h3><p>Set targets, track milestones, and get AI-suggested savings amounts based on your income.</p></div>
+      <div class="feat"><div class="feat-ico">🏦</div><h3>Universal bank sync</h3><p>Connect to 10,000+ banks via secure OAuth. No credentials stored — ever.</p></div>
+      <div class="feat"><div class="feat-ico">🔔</div><h3>Bill reminders</h3><p>Recurring bills detected automatically. Never get caught off guard by a due date again.</p></div>
+      <div class="feat"><div class="feat-ico">📊</div><h3>Reports & exports</h3><p>Clean monthly PDFs and CSVs — perfect for tax season or financial reviews.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<div class="s-subtle">
+  <section class="s88" id="how">
+    <div class="container">
+      <div class="sh center reveal">
+        <div class="eyebrow">How it works</div>
+        <h2>Up and running in under 3 minutes</h2>
+        <p class="sh-sub">No calls. No configuration. Just connect and go.</p>
+      </div>
+      <div class="steps reveal">
+        <div class="step"><div class="step-n">1</div><h3>Connect your bank</h3><p>Link accounts in 60 seconds. We support 10,000+ global banks and never store your login credentials.</p><span class="step-tag">60 seconds</span></div>
+        <div class="step"><div class="step-n">2</div><h3>AI learns your habits</h3><p>BudgetAI analyses your transaction history and auto-categorises everything — dining, transport, subscriptions and more.</p><span class="step-tag">Instant</span></div>
+        <div class="step"><div class="step-n">3</div><h3>Get insights & save more</h3><p>Personalised weekly summaries, real-time alerts, and AI savings suggestions tailored to your lifestyle.</p><span class="step-tag">Ongoing</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat reveal"><div class="stat-n">250<em>k+</em></div><div class="stat-l">Active users worldwide</div></div>
+    <div class="stat reveal"><div class="stat-n">$4.2<em>B</em></div><div class="stat-l">In savings tracked</div></div>
+    <div class="stat reveal"><div class="stat-n">10<em>k+</em></div><div class="stat-l">Banks connected</div></div>
+    <div class="stat reveal"><div class="stat-n">4.9<em>★</em></div><div class="stat-l">Average app store rating</div></div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="s88" id="reviews">
+  <div class="container">
+    <div class="sh center reveal">
+      <div class="eyebrow">Testimonials</div>
+      <h2>Real people. Real results.</h2>
+    </div>
+    <div class="testi-grid reveal">
+      <div class="testi">
+        <div class="stars">★★★★★</div>
+        <p class="testi-q">"I finally know where my money goes every month. BudgetAI flagged $180 in unused subscriptions within the first week alone."</p>
+        <div class="testi-author"><div class="tav">AK</div><div><div class="tav-n">Amara Kofi</div><div class="tav-r">Graphic Designer, Lagos</div></div></div>
+      </div>
+      <div class="testi">
+        <div class="stars">★★★★★</div>
+        <p class="testi-q">"The AI insights are genuinely impressive. It told me I was spending 40% more on food than similar households — total wake-up call."</p>
+        <div class="testi-author"><div class="tav">TM</div><div><div class="tav-n">Taiwo Martins</div><div class="tav-r">Software Engineer, Abuja</div></div></div>
+      </div>
+      <div class="testi">
+        <div class="stars">★★★★★</div>
+        <p class="testi-q">"Hit my emergency fund target 3 months early. The goal tracker kept me honest every single day. Genuinely life-changing tool."</p>
+        <div class="testi-author"><div class="tav">JO</div><div><div class="tav-n">Joy Okonkwo</div><div class="tav-r">Marketing Manager, Port Harcourt</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<div class="s-subtle" id="pricing">
+  <section class="s88">
+    <div class="container">
+      <div class="sh center reveal">
+        <div class="eyebrow">Pricing</div>
+        <h2>Simple, honest pricing</h2>
+        <p class="sh-sub">No hidden fees. Cancel any time. Start free — upgrade when you're ready.</p>
+      </div>
+      <div class="ptoggle-wrap reveal">
+        <div class="ptoggle">
+          <button class="ptb on" id="pm" onclick="setPlan('m')">Monthly</button>
+          <button class="ptb" id="pa" onclick="setPlan('a')">Annual <span class="save-tag">Save 30%</span></button>
+        </div>
+      </div>
+      <div class="pgrid reveal">
+        <div class="pcard">
+          <div class="plan-t">Free</div>
+          <div class="plan-p">$0</div>
+          <div class="plan-c">forever free</div>
+          <ul class="pfeats">
+            <li><div class="pck">✓</div>1 bank account</li>
+            <li><div class="pck">✓</div>Basic categorisation</li>
+            <li><div class="pck">✓</div>3-month history</li>
+            <li><div class="pck">✓</div>Monthly summary</li>
+          </ul>
+          <a href="#cta" class="pbtn pbtn-g">Get started free</a>
+        </div>
+        <div class="pcard hot">
+          <div class="pop">Most popular</div>
+          <div class="plan-t">Pro</div>
+          <div class="plan-p" id="pp">$9</div>
+          <div class="plan-c" id="pc">per month, billed monthly</div>
+          <ul class="pfeats">
+            <li><div class="pck">✓</div>Unlimited bank accounts</li>
+            <li><div class="pck">✓</div>AI smart insights</li>
+            <li><div class="pck">✓</div>Full transaction history</li>
+            <li><div class="pck">✓</div>Goal planning & tracking</li>
+            <li><div class="pck">✓</div>Bill reminders</li>
+            <li><div class="pck">✓</div>PDF & CSV exports</li>
+          </ul>
+          <a href="#cta" class="pbtn pbtn-a">Start Pro free trial</a>
+        </div>
+        <div class="pcard">
+          <div class="plan-t">Family</div>
+          <div class="plan-p" id="fp">$18</div>
+          <div class="plan-c" id="fc">per month, billed monthly</div>
+          <ul class="pfeats">
+            <li><div class="pck">✓</div>Up to 6 members</li>
+            <li><div class="pck">✓</div>All Pro features</li>
+            <li><div class="pck">✓</div>Shared family dashboard</li>
+            <li><div class="pck">✓</div>Per-member budgets</li>
+            <li><div class="pck">✓</div>Priority support</li>
+          </ul>
+          <a href="#cta" class="pbtn pbtn-g">Get Family plan</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FINAL CTA -->
+<div class="cta-wrap" style="padding-top:88px;" id="cta">
+  <div class="cta-box reveal">
+    <h2>Start saving smarter<br>with <em>BudgetAI</em> today</h2>
+    <p>Join 250,000+ people already managing their money with AI precision.</p>
+    <div class="cta-form">
+      <input type="email" class="cta-inp" placeholder="Enter your email address">
+      <a href="#" class="btn btn-md btn-accent" style="height:44px;flex-shrink:0;">Get started free →</a>
+    </div>
+    <p class="cta-fine">No credit card required &nbsp;·&nbsp; Free plan available &nbsp;·&nbsp; Cancel anytime</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-brand-name">BudgetAI</div>
+        <p>Your AI-powered personal finance companion. Smart budgeting for real life.</p>
+        <div style="display:flex;gap:8px;">
+          <a href="#" class="btn btn-sm btn-ghost">Twitter</a>
+          <a href="#" class="btn btn-sm btn-ghost">LinkedIn</a>
+        </div>
+      </div>
+      <div class="foot-col"><h5>Product</h5><ul><li><a href="#">Features</a></li><li><a href="#">Pricing</a></li><li><a href="#">Changelog</a></li><li><a href="#">Roadmap</a></li></ul></div>
+      <div class="foot-col"><h5>Company</h5><ul><li><a href="#">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Press</a></li></ul></div>
+      <div class="foot-col"><h5>Support</h5><ul><li><a href="#">Help centre</a></li><li><a href="#">Contact</a></li><li><a href="#">Security</a></li><li><a href="#">Status</a></li></ul></div>
+    </div>
+    <div class="foot-btm">
+      <div class="foot-copy">© 2026 BudgetAI Inc. All rights reserved.</div>
+      <div class="foot-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookie Settings</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); }), {threshold:.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+function setPlan(m){
+  const a = m==='a';
+  document.getElementById('pm').classList.toggle('on',!a);
+  document.getElementById('pa').classList.toggle('on',a);
+  document.getElementById('pp').textContent = a?'$6':'$9';
+  document.getElementById('pc').textContent = a?'per month, billed annually':'per month, billed monthly';
+  document.getElementById('fp').textContent = a?'$13':'$18';
+  document.getElementById('fc').textContent = a?'per month, billed annually':'per month, billed monthly';
+}
+</script>
+</body>
+</html>
